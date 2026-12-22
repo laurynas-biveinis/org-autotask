@@ -20,10 +20,7 @@
 
 (defconst org-autotask--test-contexts
   (vector
-   (make-org-autotask-list
-    :tag "@c1"
-    :select-char ?a
-    :description "c1 context")
+   (make-org-autotask-list :tag "@c1" :select-char ?a :description "c1 context")
    (make-org-autotask-list
     :tag "@c2"
     :select-char ?b
@@ -37,10 +34,7 @@
    :description "Waiting-for context"))
 
 (defconst org-autotask--test-projects
-  (make-org-autotask-list
-   :tag "prj"
-   :select-char ?c
-   :description "Projects"))
+  (make-org-autotask-list :tag "prj" :select-char ?c :description "Projects"))
 
 (defconst org-autotask--test-somedaymaybe
   (make-org-autotask-list
@@ -61,12 +55,10 @@
   (declare (indent 1) (debug t))
   `(let* (
           ;; By default, test the defaults
-          (org-autotask-contexts
-           (org-autotask--def-val 'org-autotask-contexts))
+          (org-autotask-contexts (org-autotask--def-val 'org-autotask-contexts))
           (org-autotask-waitingfor
            (org-autotask--def-val 'org-autotask-waitingfor))
-          (org-autotask-projects
-           (org-autotask--def-val 'org-autotask-projects))
+          (org-autotask-projects (org-autotask--def-val 'org-autotask-projects))
           (org-autotask-somedaymaybes
            (org-autotask--def-val 'org-autotask-somedaymaybes))
           (org-autotask-keyword-next-action
@@ -103,8 +95,7 @@
        ;; side effect that no `let' binding reverts; remove it here so
        ;; every initialize-calling test stays isolated.
        (advice-remove
-        'org-agenda-list-stuck-projects
-        #'org-autotask--stuck-projects-advice)
+        'org-agenda-list-stuck-projects #'org-autotask--stuck-projects-advice)
        (cond
         (current-clock-marker
          (org-with-point-at current-clock-marker (org-clock-in)))
@@ -118,8 +109,7 @@
   (org-autotask--test-fixture ()
     (should
      (equal
-      (org-autotask-list-not-tag org-autotask-waitingfor)
-      "-@waitingfor"))))
+      (org-autotask-list-not-tag org-autotask-waitingfor) "-@waitingfor"))))
 
 ;; Test `org-autotask-initialize'
 
@@ -164,11 +154,9 @@ EXPECTED is what `org-tag-alist' should be after initialization."
      ("maybesomeday" . ?d)
      ("@x" . ?x))))
 
-(ert-deftest org-autotask-keyword-next-action-not-in-org-todo-keywords
-    ()
+(ert-deftest org-autotask-keyword-next-action-not-in-org-todo-keywords ()
   "Test that the next action keyword must be present in `org-todo-keywords'."
-  (org-autotask--test-fixture ((org-autotask-keyword-next-action
-                                "ABSENT"))
+  (org-autotask--test-fixture ((org-autotask-keyword-next-action "ABSENT"))
     (should-error (org-autotask-initialize))))
 
 (ert-deftest org-autotask-keyword-next-action-absent-but-prefix ()
@@ -200,9 +188,7 @@ EXPECTED is what `org-tag-alist' should be after initialization."
   "Test that `org-todo-repeat-to-state' is initialized correctly."
   (org-autotask--test-fixture ()
     (org-autotask-initialize)
-    (should
-     (equal
-      org-todo-repeat-to-state org-autotask-keyword-next-action))))
+    (should (equal org-todo-repeat-to-state org-autotask-keyword-next-action))))
 
 (ert-deftest org-autotask-org-use-tag-inheritance-t ()
   "Test `org-use-tag-inheritance' when it's t."
@@ -218,8 +204,7 @@ EXPECTED is what `org-tag-alist' should be after initialization."
     (org-autotask-initialize)
     (should (equal org-use-tag-inheritance "may.*"))))
 
-(ert-deftest org-autotask-org-use-tag-inheritance-not-matching-regex
-    ()
+(ert-deftest org-autotask-org-use-tag-inheritance-not-matching-regex ()
   "Test `org-use-tag-inheritance' not matching `org-autotask-somedaymaybe-tag'."
   (org-autotask--test-fixture ((org-use-tag-inheritance "foo.*")
                                (org-autotask-somedaymaybes
@@ -228,18 +213,15 @@ EXPECTED is what `org-tag-alist' should be after initialization."
 
 (ert-deftest org-autotask-org-use-tag-inheritance-add-to-list ()
   "Test adding `org-autotask-somedaymaybe-tag' to `org-use-tag-inheritance'."
-  (org-autotask--test-fixture ((org-use-tag-inheritance
-                                '("foo" "bar"))
+  (org-autotask--test-fixture ((org-use-tag-inheritance '("foo" "bar"))
                                (org-autotask-somedaymaybes
                                 org-autotask--test-somedaymaybe))
     (org-autotask-initialize)
-    (should
-     (equal org-use-tag-inheritance '("maybesomeday" "foo" "bar")))))
+    (should (equal org-use-tag-inheritance '("maybesomeday" "foo" "bar")))))
 
 (ert-deftest org-autotask-org-use-tag-inheritance-already-in-list ()
   "Test `org-use-tag-inheritance' containing `org-autotask-somedaymaybe-tag'."
-  (org-autotask--test-fixture ((org-use-tag-inheritance
-                                '("maybesomeday" "bar"))
+  (org-autotask--test-fixture ((org-use-tag-inheritance '("maybesomeday" "bar"))
                                (org-autotask-somedaymaybes
                                 org-autotask--test-somedaymaybe))
     (should-error (org-autotask-initialize))))
@@ -251,11 +233,9 @@ EXPECTED is what `org-tag-alist' should be after initialization."
                                 org-autotask--test-somedaymaybe))
     (should-error (org-autotask-initialize))))
 
-(ert-deftest org-autotask-keyword-cancelled-not-in-org-todo-keywords
-    ()
+(ert-deftest org-autotask-keyword-cancelled-not-in-org-todo-keywords ()
   "Test that the cancelled keyword must be present in `org-todo-keywords'."
-  (org-autotask--test-fixture ((org-autotask-keyword-cancelled
-                                "ABSENT"))
+  (org-autotask--test-fixture ((org-autotask-keyword-cancelled "ABSENT"))
     (should-error (org-autotask-initialize))))
 
 (ert-deftest org-autotask-keyword-cancelled-absent-but-prefix ()
@@ -263,10 +243,7 @@ EXPECTED is what `org-tag-alist' should be after initialization."
   (org-autotask--test-fixture ((org-autotask-keyword-cancelled "KILL")
                                (org-todo-keywords
                                 '((sequence
-                                   "TODO(t!)"
-                                   "|"
-                                   "DONE(d!)"
-                                   "KILLED(k!)"))))
+                                   "TODO(t!)" "|" "DONE(d!)" "KILLED(k!)"))))
     (should-error (org-autotask-initialize))))
 
 (ert-deftest org-autotask-initialize-org-enforce-todo-dependencies ()
@@ -279,13 +256,10 @@ EXPECTED is what `org-tag-alist' should be after initialization."
   "Test that `org-gcal-cancelled-todo-keyword' is initialized correctly."
   (org-autotask--test-fixture ((org-autotask-keyword-cancelled "KILL")
                                (org-todo-keywords
-                                '((sequence
-                                   "TODO" "|" "DONE" "KILL"))))
+                                '((sequence "TODO" "|" "DONE" "KILL"))))
     (org-autotask-initialize)
     (should
-     (equal
-      org-gcal-cancelled-todo-keyword
-      org-autotask-keyword-cancelled))))
+     (equal org-gcal-cancelled-todo-keyword org-autotask-keyword-cancelled))))
 
 (ert-deftest org-autotask-initialize-org-stuck-projects ()
   "Test that `org-stuck-projects' is properly initialized.
@@ -297,24 +271,18 @@ installed as advice on `org-agenda-list-stuck-projects'."
                                 org-autotask--test-projects)
                                (org-autotask-somedaymaybes
                                 org-autotask--test-somedaymaybe)
-                               (org-autotask-keyword-next-action
-                                "NEXT")
+                               (org-autotask-keyword-next-action "NEXT")
                                (org-todo-keywords
                                 '((sequence
-                                   "NEXT(n!)"
-                                   "|"
-                                   "DONE(d!)"
-                                   "CANCELLED(c!)"))))
+                                   "NEXT(n!)" "|" "DONE(d!)" "CANCELLED(c!)"))))
     (org-autotask-initialize)
-    (should
-     (equal (nth 0 org-stuck-projects) "+prj-maybesomeday/!NEXT"))
+    (should (equal (nth 0 org-stuck-projects) "+prj-maybesomeday/!NEXT"))
     (should (null (nth 1 org-stuck-projects)))
     (should (null (nth 2 org-stuck-projects)))
     (should (equal (nth 3 org-stuck-projects) regexp-unmatchable))
     (should
      (advice-member-p
-      #'org-autotask--stuck-projects-advice
-      'org-agenda-list-stuck-projects))))
+      #'org-autotask--stuck-projects-advice 'org-agenda-list-stuck-projects))))
 
 ;; Test stuck-project detection
 
@@ -325,14 +293,10 @@ a title, but not the project headline, a waiting-for item, a completed
 action, or a contextless action."
   (org-autotask--test-fixture ((org-autotask-contexts
                                 org-autotask--test-contexts)
-                               (org-autotask-keyword-next-action
-                                "NEXT")
+                               (org-autotask-keyword-next-action "NEXT")
                                (org-todo-keywords
                                 '((sequence
-                                   "NEXT(n!)"
-                                   "|"
-                                   "DONE(d!)"
-                                   "CANCELLED(c!)"))))
+                                   "NEXT(n!)" "|" "DONE(d!)" "CANCELLED(c!)"))))
     (let ((re (org-autotask--stuck-projects-regexp))
           (case-fold-search nil))
       (should (string-match-p re "** NEXT Call :@c1:"))
@@ -348,9 +312,7 @@ action, or a contextless action."
   "Test `org-autotask--stuck-projects-regexp' with no contexts defined.
 Without contexts nothing can match, so every project stays stuck."
   (org-autotask--test-fixture ((org-autotask-contexts nil))
-    (should
-     (equal
-      (org-autotask--stuck-projects-regexp) regexp-unmatchable))))
+    (should (equal (org-autotask--stuck-projects-regexp) regexp-unmatchable))))
 
 (defmacro org-autotask--with-stuck-projects (content &rest body)
   "Run BODY with `agenda' bound to the stuck-projects listing for CONTENT.
@@ -362,9 +324,7 @@ The base fixture removes the installed advice afterwards."
   `(org-autotask--test-fixture ((org-autotask-contexts
                                  org-autotask--test-contexts)
                                 (temp-file
-                                 (make-temp-file "org-tst"
-                                                 nil
-                                                 ".org"))
+                                 (make-temp-file "org-tst" nil ".org"))
                                 (org-agenda-files (list temp-file)))
      (unwind-protect
          (progn
@@ -398,19 +358,17 @@ keyword and a context tag other than waiting-for."
     (should (string-match-p "contextless" agenda))
     (should-not (string-match-p "with action" agenda))))
 
-(ert-deftest org-autotask-stuck-projects-detection-incubated-inherited
-    ()
+(ert-deftest org-autotask-stuck-projects-detection-incubated-inherited ()
   "Test that an inherited someday/maybe does not mark a project unstuck.
 A project whose only open descendant is a next action under a
 someday/maybe pocket (someday/maybe tag inherited from an ancestor)
 stays stuck, while a sibling project with a live next action does not."
-  (org-autotask--with-stuck-projects
-      (concat
-       "* TODO Pocketed project :project:\n"
-       "** Ideas :somedaymaybe:\n"
-       "*** TODO Try rig :@c1:\n"
-       "* TODO Healthy project :project:\n"
-       "** TODO Next step :@c1:\n")
+  (org-autotask--with-stuck-projects (concat
+                                      "* TODO Pocketed project :project:\n"
+                                      "** Ideas :somedaymaybe:\n"
+                                      "*** TODO Try rig :@c1:\n"
+                                      "* TODO Healthy project :project:\n"
+                                      "** TODO Next step :@c1:\n")
     (should (string-match-p "Pocketed project" agenda))
     (should-not (string-match-p "Healthy project" agenda))))
 
@@ -419,12 +377,11 @@ stays stuck, while a sibling project with a live next action does not."
 A project is judged independently of its ancestors, so a stuck
 sub-project must be reported even when its parent project has a live next
 action of its own."
-  (org-autotask--with-stuck-projects
-      (concat
-       "* TODO Parent project :project:\n"
-       "** TODO Do it :@c1:\n"
-       "** TODO Subproject :project:\n"
-       "*** TODO Wait :@waitingfor:\n")
+  (org-autotask--with-stuck-projects (concat
+                                      "* TODO Parent project :project:\n"
+                                      "** TODO Do it :@c1:\n"
+                                      "** TODO Subproject :project:\n"
+                                      "*** TODO Wait :@waitingfor:\n")
     (should (string-match-p "Subproject" agenda))
     (should-not (string-match-p "Parent project" agenda))))
 
@@ -433,35 +390,30 @@ action of its own."
 A project whose only open descendant is a next action carrying the
 someday/maybe tag on its own headline stays stuck, while a sibling
 project with a live next action does not."
-  (org-autotask--with-stuck-projects
-      (concat
-       "* TODO Pocketed project :project:\n"
-       "** TODO Try rig :@c1:somedaymaybe:\n"
-       "* TODO Healthy project :project:\n"
-       "** TODO Next step :@c1:\n")
+  (org-autotask--with-stuck-projects (concat
+                                      "* TODO Pocketed project :project:\n"
+                                      "** TODO Try rig :@c1:somedaymaybe:\n"
+                                      "* TODO Healthy project :project:\n"
+                                      "** TODO Next step :@c1:\n")
     (should (string-match-p "Pocketed project" agenda))
     (should-not (string-match-p "Healthy project" agenda))))
 
-(ert-deftest org-autotask-stuck-projects-detection-incubated-then-live
-    ()
+(ert-deftest org-autotask-stuck-projects-detection-incubated-then-live ()
   "Test that a live action after an incubated one makes a project unstuck.
 The skip scan must continue past a someday/maybe-incubated next action to
 a later live sibling, so the project is not reported stuck; a sibling
 project with no live action stays stuck."
-  (org-autotask--with-stuck-projects
-      (concat
-       "* TODO Mixed project :project:\n"
-       "** Ideas :somedaymaybe:\n"
-       "*** TODO Incubated :@c1:\n"
-       "** TODO Real action :@c1:\n"
-       "* TODO Stuck control :project:\n"
-       "** TODO Wait :@waitingfor:\n")
+  (org-autotask--with-stuck-projects (concat
+                                      "* TODO Mixed project :project:\n"
+                                      "** Ideas :somedaymaybe:\n"
+                                      "*** TODO Incubated :@c1:\n"
+                                      "** TODO Real action :@c1:\n"
+                                      "* TODO Stuck control :project:\n"
+                                      "** TODO Wait :@waitingfor:\n")
     (should (string-match-p "Stuck control" agenda))
     (should-not (string-match-p "Mixed project" agenda))))
 
-(ert-deftest
-    org-autotask-stuck-projects-detection-honors-user-global-skip
-    ()
+(ert-deftest org-autotask-stuck-projects-detection-honors-user-global-skip ()
   "Test that the advice composes with the user's global skip function.
 A stuck project that the user's `org-agenda-skip-function-global' hides
 must stay hidden in the stuck listing, while a stuck project it does not
@@ -490,8 +442,7 @@ next-action keyword and a matching `org-todo-keywords'."
   (declare (indent 1) (debug t))
   `(org-autotask--test-fixture ((org-autotask-somedaymaybes
                                  org-autotask--test-somedaymaybe)
-                                (org-autotask-keyword-next-action
-                                 "DOIT")
+                                (org-autotask-keyword-next-action "DOIT")
                                 (org-todo-keywords
                                  org-autotask--test-doit-keywords)
                                 ,@varlist)
@@ -499,12 +450,11 @@ next-action keyword and a matching `org-todo-keywords'."
 
 (ert-deftest org-autotask-agenda-block-one-list ()
   "Test for `org-autotask-agenda-block' with one list."
-  (org-autotask--doit-agenda-fixture
-      ((ctx-list
-        (make-org-autotask-list
-         :tag "ctx"
-         :select-char ?c
-         :description "ctx description")))
+  (org-autotask--doit-agenda-fixture ((ctx-list
+                                       (make-org-autotask-list
+                                        :tag "ctx"
+                                        :select-char ?c
+                                        :description "ctx description")))
     (org-autotask-initialize)
     (should
      (equal
@@ -516,17 +466,16 @@ next-action keyword and a matching `org-todo-keywords'."
 
 (ert-deftest org-autotask-active-todo-search-two-lists ()
   "Test for `org-autotask-agenda-block' with two lists."
-  (org-autotask--doit-agenda-fixture
-      ((ctx-list
-        (make-org-autotask-list
-         :tag "ctx"
-         :select-char ?c
-         :description "ctx description"))
-       (ctx-list2
-        (make-org-autotask-list
-         :tag "foo"
-         :select-char ?f
-         :description "foo description")))
+  (org-autotask--doit-agenda-fixture ((ctx-list
+                                       (make-org-autotask-list
+                                        :tag "ctx"
+                                        :select-char ?c
+                                        :description "ctx description"))
+                                      (ctx-list2
+                                       (make-org-autotask-list
+                                        :tag "foo"
+                                        :select-char ?f
+                                        :description "foo description")))
     (org-autotask-initialize)
     (should
      (equal
@@ -546,8 +495,7 @@ next-action keyword and a matching `org-todo-keywords'."
                                  :description "Foo description"))
                                (org-autotask-somedaymaybes
                                 org-autotask--test-somedaymaybe)
-                               (org-autotask-keyword-next-action
-                                "DOIT"))
+                               (org-autotask-keyword-next-action "DOIT"))
     (should
      (equal
       (org-autotask-agenda ctx-list)
@@ -573,8 +521,7 @@ next-action keyword and a matching `org-todo-keywords'."
                                 org-autotask--test-somedaymaybe)
                                (org-autotask-waitingfor
                                 org-autotask--test-waitingfor)
-                               (org-autotask-keyword-next-action
-                                "NEXT"))
+                               (org-autotask-keyword-next-action "NEXT"))
     (should
      (equal
       (org-autotask-agenda-active-non-project-tasks)
@@ -588,8 +535,7 @@ next-action keyword and a matching `org-todo-keywords'."
   (org-autotask--test-fixture ((org-autotask-projects
                                 org-autotask--test-projects)
                                (org-autotask-keyword-done "COMPLETED")
-                               (org-autotask-keyword-cancelled
-                                "KILL"))
+                               (org-autotask-keyword-cancelled "KILL"))
     (should
      (equal
       (org-autotask-agenda-archivable-tasks)
@@ -638,8 +584,7 @@ next-action keyword and a matching `org-todo-keywords'."
   "Check `org' title at point having TITLE, TODO-STATE, & tagged for CONTEXT."
   (should (string= (org-get-heading t t) title))
   (should (string= (org-get-todo-state) todo-state))
-  (should
-   (equal (org-get-tags) (list (org-autotask-list-tag context)))))
+  (should (equal (org-get-tags) (list (org-autotask-list-tag context)))))
 
 (defun org-autotask--insert-waitingfor-na-with-heading (title)
   "Insert a heading and a waiting-for next action with TITLE."
@@ -664,27 +609,20 @@ next-action keyword and a matching `org-todo-keywords'."
   (org-autotask--buffer-test ()
     (org-autotask--insert-and-check-waitingfor-na "Test title")))
 
-(ert-deftest org-autotask-insert-waiting-for-next-action-reject-empty
-    ()
+(ert-deftest org-autotask-insert-waiting-for-next-action-reject-empty ()
   "Test that `org-autotask-insert-waiting-for-next-action' rejects empty title."
   (org-autotask--buffer-test ()
     (org-insert-todo-heading-respect-content)
     (should-error (org-autotask-insert-waiting-for-next-action ""))))
 
-(ert-deftest
-    org-autotask-insert-waiting-for-next-action-custom-state-tag
-    ()
+(ert-deftest org-autotask-insert-waiting-for-next-action-custom-state-tag ()
   "Test `org-autotask-insert-waiting-for-next-action' with non-default config."
-  (org-autotask--buffer-test ((org-autotask-keyword-next-action
-                               "NEXT")
+  (org-autotask--buffer-test ((org-autotask-keyword-next-action "NEXT")
                               (org-autotask-waitingfor
                                org-autotask--test-waitingfor)
                               (org-todo-keywords
                                '((sequence
-                                  "NEXT(n!)"
-                                  "|"
-                                  "DONE(d!)"
-                                  "CANCELLED(c!)"))))
+                                  "NEXT(n!)" "|" "DONE(d!)" "CANCELLED(c!)"))))
     (org-autotask--insert-and-check-waitingfor-na "Title text")))
 
 (ert-deftest org-autotask-insert-project-basic ()
@@ -704,16 +642,14 @@ next-action keyword and a matching `org-todo-keywords'."
                               (org-autotask-projects
                                org-autotask--test-projects)
                               (org-todo-keywords
-                               '((sequence
-                                  "FOO" "|" "DONE" "CANCELLED"))))
+                               '((sequence "FOO" "|" "DONE" "CANCELLED"))))
     (org-autotask--insert-and-check-project "Title text")))
 
 (ert-deftest org-autotask-complete-item-basic ()
   "Basic test for `my-org-complete-item'."
   (org-autotask--buffer-test ()
     (org-autotask--insert-waitingfor-na-with-heading "Test title")
-    (should
-     (string= (org-get-todo-state) org-autotask-keyword-next-action))
+    (should (string= (org-get-todo-state) org-autotask-keyword-next-action))
     (org-autotask-complete-item)
     (org-autotask--check-heading-at-point
      "Test title" org-autotask-keyword-done org-autotask-waitingfor)))
@@ -726,20 +662,17 @@ next-action keyword and a matching `org-todo-keywords'."
   "Record test executing ACTION."
   (push action org-autotask--action-call-args))
 
-(defmacro org-autotask--clock-in-action-test
-    (varlist actions &rest body)
+(defmacro org-autotask--clock-in-action-test (varlist actions &rest body)
   "A test fixture for clock-in automation.
 Variables in VARLIST are bound, BODY is executed, and invoked clock-in actions
 are compared with ACTIONS."
   (declare (indent 2) (debug t))
-  `(org-autotask--buffer-test ((org-autotask--action-call-args '())
-                               ,@varlist)
+  `(org-autotask--buffer-test ((org-autotask--action-call-args '()) ,@varlist)
      (org-insert-todo-heading-respect-content)
      ,@body
      (org-clock-in)
      (org-clock-out)
-     (should
-      (equal (reverse org-autotask--action-call-args) ,actions))))
+     (should (equal (reverse org-autotask--action-call-args) ,actions))))
 
 (ert-deftest org-autotask-clock-in-actions-basic ()
   "Basic test for `org-autotask--clock-in-actions' with mock actions."
@@ -763,12 +696,11 @@ are compared with ACTIONS."
 
 (ert-deftest org-autotask-clock-in-actions-multi-value ()
   "Test `org-autotask--clock-in-actions' with multi-value properties."
-  (org-autotask--clock-in-action-test
-      ((org-autotask-clock-in-actions
-        `((:property
-           "URL"
-           :action org-autotask--record-action
-           :multi t))))
+  (org-autotask--clock-in-action-test ((org-autotask-clock-in-actions
+                                        `((:property
+                                           "URL"
+                                           :action org-autotask--record-action
+                                           :multi t))))
       '("https://1.example.com" "https://2.example.com")
     (org-set-property "URL" "https://1.example.com")
     (org-entry-add-to-multivalued-property
@@ -780,8 +712,7 @@ are compared with ACTIONS."
 For a test Org node, PROPERTY is set to VALUE and BODY forms are executed."
   (declare (indent 3) (debug t))
   `(org-autotask--buffer-test ((org-autotask--action-call-args '()))
-     (cl-letf (((symbol-function ,action-fn)
-                'org-autotask--record-action))
+     (cl-letf (((symbol-function ,action-fn) 'org-autotask--record-action))
        (org-insert-todo-heading-respect-content)
        (org-set-property ,property ,value)
        ,@body)))
@@ -803,14 +734,11 @@ ACTION-FN was called with EXPECTED arg."
 
 (ert-deftest org-autotask-clock-in-actions-default-app ()
   "Test `org-autotask-clock-in-actions' default APP action handler."
-  (org-autotask--with-replaced-action-fn "APP" "TestApp"
-                                         'shell-command
+  (org-autotask--with-replaced-action-fn "APP" "TestApp" 'shell-command
     (if (eq system-type 'darwin)
         (progn
           (org-clock-in)
-          (should
-           (equal
-            org-autotask--action-call-args '("open -a TestApp"))))
+          (should (equal org-autotask--action-call-args '("open -a TestApp"))))
       (progn
         (should-error (org-clock-in))
         (should (equal org-autotask--action-call-args '()))))
@@ -868,18 +796,14 @@ ACTION-FN was called with EXPECTED arg."
 
 (defun org-autotask-test--undo-clock-gating ()
   "Remove clock gating from the test commands."
-  (advice-remove
-   'org-autotask-test--1 #'org-autotask--require-org-clock)
-  (advice-remove
-   'org-autotask-test--2 #'org-autotask--require-org-clock)
-  (advice-remove
-   'org-autotask-test--3 #'org-autotask--require-org-clock))
+  (advice-remove 'org-autotask-test--1 #'org-autotask--require-org-clock)
+  (advice-remove 'org-autotask-test--2 #'org-autotask--require-org-clock)
+  (advice-remove 'org-autotask-test--3 #'org-autotask--require-org-clock))
 
 (ert-deftest org-autotask-clock-gated-commands-blocked ()
   "Test `org-autotask-clock-gated-commands' blocking when not clocking."
   (org-autotask--test-fixture ((org-autotask-clock-gated-commands
-                                '(org-autotask-test--1
-                                  org-autotask-test--3))
+                                '(org-autotask-test--1 org-autotask-test--3))
                                (org-autotask-test--1-called nil)
                                (org-autotask-test--2-called nil)
                                (org-autotask-test--3-called nil))
@@ -899,8 +823,7 @@ ACTION-FN was called with EXPECTED arg."
 (ert-deftest org-autotask-clock-gated-commands-allowed ()
   "Test `org-autotask-clock-gated-commands' allowing commands when clocking."
   (org-autotask--buffer-test ((org-autotask-clock-gated-commands
-                               '(org-autotask-test--2
-                                 org-autotask-test--3))
+                               '(org-autotask-test--2 org-autotask-test--3))
                               (org-autotask-test--1-called nil)
                               (org-autotask-test--2-called nil)
                               (org-autotask-test--3-called nil))
@@ -924,12 +847,10 @@ ACTION-FN was called with EXPECTED arg."
 Bind `browse-url' temporarily to be a no-op to avoid opening a browser from
 tests."
   (declare (debug t) (indent defun))
-  `(org-autotask--buffer-test ((temp-file
-                                (make-temp-file "org-tst" nil ".org"))
+  `(org-autotask--buffer-test ((temp-file (make-temp-file "org-tst" nil ".org"))
                                (temp-file-2
                                 (make-temp-file "org-tst" nil ".org"))
-                               (org-agenda-files
-                                (list temp-file temp-file-2)))
+                               (org-agenda-files (list temp-file temp-file-2)))
      (unwind-protect
          (cl-letf (((symbol-function 'browse-url) (lambda (_x))))
            ,@body)
@@ -956,9 +877,9 @@ Intended to run inside a `with-temp-file' for the current buffer."
       (org-autotask-test--insert-three-url-items))
     (let (executed)
       (org-autotask-with-org-node-with-url
-       "https://1.example.com" (setq executed t)
-       (should
-        (string= (org-entry-get nil "URL") "https://1.example.com"))
+       "https://1.example.com"
+       (setq executed t)
+       (should (string= (org-entry-get nil "URL") "https://1.example.com"))
        (should (string= (org-get-heading t t) "Item 1")))
       (should executed))))
 
@@ -988,8 +909,7 @@ Intended to run inside a `with-temp-file' for the current buffer."
        "https://2.example.com"
        (setq executed t)
        (should (string= (buffer-file-name) temp-file-2))
-       (should
-        (string= (org-entry-get nil "URL") "https://2.example.com"))
+       (should (string= (org-entry-get nil "URL") "https://2.example.com"))
        (should (string= (org-get-heading t t) "Item 2")))
       (should executed))))
 
@@ -1001,8 +921,7 @@ Intended to run inside a `with-temp-file' for the current buffer."
     (org-autotask-clock-in-node-with-url "https://1.example.com")
     (org-clock-goto)
     (should (org-clocking-p))
-    (should
-     (string= (org-entry-get nil "URL") "https://1.example.com"))
+    (should (string= (org-entry-get nil "URL") "https://1.example.com"))
     (should (string= (org-get-heading t t) "Item 1"))))
 
 (defun org-autotask--insert-heading-marker (title)
@@ -1034,13 +953,11 @@ The marker can be returned by `org-autotask--insert-heading-marker'."
     (when (org-clocking-p)
       (org-clock-out))
     (org-autotask-with-different-org-clock
-     (setq executed t)
-     (org-autotask--should-clocked-heading-pos item1-mark))
+     (setq executed t) (org-autotask--should-clocked-heading-pos item1-mark))
     (should executed)
     (should-not (org-clocking-p))))
 
-(ert-deftest org-autotask-with-different-org-clock-with-existing-clock
-    ()
+(ert-deftest org-autotask-with-different-org-clock-with-existing-clock ()
   "Test `org-autotask-with-different-org-clock' with an existing clock."
   (org-autotask--buffer-test (executed item0-mark item1-mark)
     (setq item0-mark (org-autotask--insert-heading-marker "Item 0"))
@@ -1049,8 +966,7 @@ The marker can be returned by `org-autotask--insert-heading-marker'."
     (org-clock-in)
     (outline-next-heading)
     (org-autotask-with-different-org-clock
-     (setq executed t)
-     (org-autotask--should-clocked-heading-pos item1-mark))
+     (setq executed t) (org-autotask--should-clocked-heading-pos item1-mark))
     (should executed)
     (org-autotask--should-clocked-heading-pos item0-mark)
     (org-clock-out)))
@@ -1066,8 +982,7 @@ The marker can be returned by `org-autotask--insert-heading-marker'."
     (outline-next-heading)
     (should-not (= (marker-position item0-mark) (point)))
     (should-error
-     (org-autotask-with-different-org-clock
-      (user-error "Test error")))
+     (org-autotask-with-different-org-clock (user-error "Test error")))
     (org-autotask--should-clocked-heading-pos item0-mark)
     (org-clock-out)))
 
@@ -1114,17 +1029,13 @@ The marker can be returned by `org-autotask--insert-heading-marker'."
                      (with-current-buffer messages-buffer
                        (insert (apply #'format fmt args))))))
           (org-autotask-open-url-at-point)
-          (should
-           (string-match
-            "No URL property found" (buffer-string))))))))
+          (should (string-match "No URL property found" (buffer-string))))))))
 
 (ert-deftest org-autotask-open-url-at-point-not-in-org-mode ()
   "Test `org-autotask-open-url-at-point' errors when not in Org mode."
   (with-temp-buffer
     (fundamental-mode)
-    (should-error
-     (org-autotask-open-url-at-point)
-     :type 'user-error)))
+    (should-error (org-autotask-open-url-at-point) :type 'user-error)))
 
 ;; TODO(laurynas): idempotency
 ;; TODO(laurynas): uniqueness in tags
@@ -1142,10 +1053,11 @@ These files are cleaned up after BODY executes."
   (declare (indent 1) (debug t))
   `(org-autotask--test-fixture ((temp-file
                                  (make-temp-file "org-clock-archive"
-                                                 nil ".org"))
-                                (archive-file
-                                 (concat temp-file "_archive"))
-                                (org-clock-into-drawer t) ,@varlist)
+                                                 nil
+                                                 ".org"))
+                                (archive-file (concat temp-file "_archive"))
+                                (org-clock-into-drawer t)
+                                ,@varlist)
      (unwind-protect
          (progn
            ,@body)
@@ -1154,8 +1066,7 @@ These files are cleaned up after BODY executes."
 
 (defun org-autotask-test--days-ago-time (days-ago)
   "Return a time value DAYS-AGO days before the current time."
-  (time-subtract
-   (current-time) (seconds-to-time (* days-ago 24 60 60))))
+  (time-subtract (current-time) (seconds-to-time (* days-ago 24 60 60))))
 
 (defun org-autotask-test--make-old-clock-string (days-ago)
   "Return a CLOCK entry string for a time DAYS-AGO days in the past."
@@ -1186,22 +1097,19 @@ explicitly because they are lexical bindings of the surrounding fixture."
     (let ((org-archive-location (concat archive-file "::")))
       (org-autotask-log-archive-old 365))))
 
-(defun org-autotask-test--should-archive-clock
-    (archive-file entry-regexp)
+(defun org-autotask-test--should-archive-clock (archive-file entry-regexp)
   "Assert ARCHIVE-FILE has an archived \"Test Heading\" carrying ENTRY-REGEXP.
 Also assert the heading has an ARCHIVE_FILE property."
   (with-current-buffer (find-file-noselect archive-file)
     (goto-char (point-min))
-    (should
-     (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
+    (should (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
     (should (re-search-forward ":ARCHIVE_FILE:" nil t))
     (goto-char (point-min))
     (should (re-search-forward entry-regexp nil t))))
 
 (defun org-autotask-test--should-not-archive (temp-file archive-file)
   "Assert archiving TEMP-FILE is a no-op: clock kept, no ARCHIVE-FILE created."
-  (should
-   (= (org-autotask-test--archive-old-logs temp-file archive-file) 0))
+  (should (= (org-autotask-test--archive-old-logs temp-file archive-file) 0))
   (with-current-buffer (find-file-noselect temp-file)
     (goto-char (point-min))
     (should (re-search-forward "^CLOCK:" nil t)))
@@ -1228,20 +1136,16 @@ Also assert ARCHIVE-FILE was created."
         (insert old-clock "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          1))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 1))
       ;; Source file should have no CLOCK entries and no empty drawer
-      (org-autotask-test--should-have-empty-source
-       temp-file archive-file
-       "^CLOCK:")
-      (org-autotask-test--should-archive-clock
-       archive-file "^CLOCK:"))))
+      (org-autotask-test--should-have-empty-source temp-file archive-file
+                                                   "^CLOCK:")
+      (org-autotask-test--should-archive-clock archive-file "^CLOCK:"))))
 
 (ert-deftest org-autotask-log-archive-old-state-change ()
   "Test `org-autotask-log-archive-old' archives old state change entries."
   (org-autotask-test--with-temp-archive ()
-    (let ((old-state
-           (org-autotask-test--make-old-state-change-string 400)))
+    (let ((old-state (org-autotask-test--make-old-state-change-string 400)))
       ;; Create source file with an old state change
       (with-temp-file temp-file
         (insert "* Test Heading\n")
@@ -1249,23 +1153,17 @@ Also assert ARCHIVE-FILE was created."
         (insert old-state "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          1))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 1))
       ;; Source file should have no state change entries and no empty drawer
-      (org-autotask-test--should-have-empty-source
-       temp-file archive-file
-       "^- State")
-      (org-autotask-test--should-archive-clock
-       archive-file "^- State"))))
+      (org-autotask-test--should-have-empty-source temp-file archive-file
+                                                   "^- State")
+      (org-autotask-test--should-archive-clock archive-file "^- State"))))
 
-(ert-deftest
-    org-autotask-log-archive-old-mixed-clocks-and-state-changes
-    ()
+(ert-deftest org-autotask-log-archive-old-mixed-clocks-and-state-changes ()
   "Test that both clocks and state changes are archived together."
   (org-autotask-test--with-temp-archive ()
     (let ((old-clock (org-autotask-test--make-old-clock-string 400))
-          (old-state
-           (org-autotask-test--make-old-state-change-string 450)))
+          (old-state (org-autotask-test--make-old-state-change-string 450)))
       ;; Create source file with both clock and state change
       (with-temp-file temp-file
         (insert "* Test Heading\n")
@@ -1274,22 +1172,18 @@ Also assert ARCHIVE-FILE was created."
         (insert old-clock "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          2))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 2))
       ;; Source file should have no log entries and no empty drawer
-      (org-autotask-test--should-have-empty-source
-       temp-file archive-file
-       "^- State" "^CLOCK:")
+      (org-autotask-test--should-have-empty-source temp-file archive-file
+                                                   "^- State"
+                                                   "^CLOCK:")
       ;; Archive should have both types under single heading
       (with-current-buffer (find-file-noselect archive-file)
         (goto-char (point-min))
-        (should
-         (re-search-forward "^\\* Test Heading.*:archived_logs:"
-                            nil t))
+        (should (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
         ;; Should have only one heading
         (should-not
-         (re-search-forward "^\\* Test Heading.*:archived_logs:"
-                            nil t))
+         (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
         ;; Should have both entry types
         (goto-char (point-min))
         (should (re-search-forward "^- State" nil t))
@@ -1300,16 +1194,11 @@ Also assert ARCHIVE-FILE was created."
   "Test that archived entries preserve their original file order."
   (org-autotask-test--with-temp-archive ()
     (let ((old-state-1
-           (org-autotask-test--make-old-state-change-string
-            450
-            "DONE" "TODO"))
+           (org-autotask-test--make-old-state-change-string 450 "DONE" "TODO"))
           (old-clock-1 (org-autotask-test--make-old-clock-string 440))
           (old-state-2
-           (org-autotask-test--make-old-state-change-string
-            430
-            "TODO" "WAIT"))
-          (old-clock-2
-           (org-autotask-test--make-old-clock-string 420)))
+           (org-autotask-test--make-old-state-change-string 430 "TODO" "WAIT"))
+          (old-clock-2 (org-autotask-test--make-old-clock-string 420)))
       ;; Create source file with interleaved state changes and clocks
       (with-temp-file temp-file
         (insert "* Test Heading\n")
@@ -1320,8 +1209,7 @@ Also assert ARCHIVE-FILE was created."
         (insert old-clock-2 "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          4))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 4))
       ;; Verify archive preserves original order: state, clock, state, clock
       ;; Sequential re-search-forward calls advance point, so finding all
       ;; patterns in sequence proves the order is preserved
@@ -1342,8 +1230,7 @@ Also assert ARCHIVE-FILE was created."
         (insert "* Test Heading\n")
         (insert old-clock "\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          1))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 1))
       ;; Source should have no clock
       (with-current-buffer (find-file-noselect temp-file)
         (goto-char (point-min))
@@ -1352,9 +1239,7 @@ Also assert ARCHIVE-FILE was created."
       (should (file-exists-p archive-file))
       (with-current-buffer (find-file-noselect archive-file)
         (goto-char (point-min))
-        (should
-         (re-search-forward "^\\* Test Heading.*:archived_logs:"
-                            nil t))
+        (should (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
         (should (re-search-forward "^CLOCK:" nil t))
         ;; No drawer
         (goto-char (point-min))
@@ -1362,8 +1247,7 @@ Also assert ARCHIVE-FILE was created."
 
 (ert-deftest org-autotask-log-archive-old-custom-drawer ()
   "Test `org-autotask-log-archive-old' with custom drawer name."
-  (org-autotask-test--with-temp-archive ((org-clock-into-drawer
-                                          "CLOCKING"))
+  (org-autotask-test--with-temp-archive ((org-clock-into-drawer "CLOCKING"))
     (let ((old-clock (org-autotask-test--make-old-clock-string 400)))
       ;; Create source file with clock in custom drawer
       (with-temp-file temp-file
@@ -1372,8 +1256,7 @@ Also assert ARCHIVE-FILE was created."
         (insert old-clock "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          1))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 1))
       ;; Source should have no clock and no drawer
       (with-current-buffer (find-file-noselect temp-file)
         (goto-char (point-min))
@@ -1383,9 +1266,7 @@ Also assert ARCHIVE-FILE was created."
       ;; Archive should have custom drawer
       (with-current-buffer (find-file-noselect archive-file)
         (goto-char (point-min))
-        (should
-         (re-search-forward "^\\* Test Heading.*:archived_logs:"
-                            nil t))
+        (should (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
         ;; Should have custom drawer, not LOGBOOK
         (should (re-search-forward "^:CLOCKING:" nil t))
         (should-not (search-forward ":LOGBOOK:" nil t))
@@ -1408,8 +1289,7 @@ Also assert ARCHIVE-FILE was created."
         (insert old-clock2 "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          2))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 2))
       ;; Source should have no clocks
       (with-current-buffer (find-file-noselect temp-file)
         (goto-char (point-min))
@@ -1418,15 +1298,10 @@ Also assert ARCHIVE-FILE was created."
       ;; Archive should have both headings
       (with-current-buffer (find-file-noselect archive-file)
         (goto-char (point-min))
-        (should
-         (re-search-forward "^\\* Heading One.*:archived_logs:"
-                            nil
-                            t))
+        (should (re-search-forward "^\\* Heading One.*:archived_logs:" nil t))
         (goto-char (point-min))
         (should
-         (re-search-forward "^\\* Heading Two.*:archived_logs:"
-                            nil
-                            t))))))
+         (re-search-forward "^\\* Heading Two.*:archived_logs:" nil t))))))
 
 (ert-deftest org-autotask-log-archive-old-running-clock ()
   "Test that `org-autotask-log-archive-old' does not archive running clocks."
@@ -1443,16 +1318,14 @@ Also assert ARCHIVE-FILE was created."
 (ert-deftest org-autotask-log-archive-old-no-old-clocks ()
   "Test `org-autotask-log-archive-old' when there are no old clocks."
   (org-autotask-test--with-temp-archive ()
-    (let ((recent-clock
-           (org-autotask-test--make-old-clock-string 90)))
+    (let ((recent-clock (org-autotask-test--make-old-clock-string 90)))
       ;; Create source file with only recent clock
       (with-temp-file temp-file
         (insert "* Test Heading\n")
         (insert ":LOGBOOK:\n")
         (insert recent-clock "\n")
         (insert ":END:\n"))
-      (org-autotask-test--should-not-archive
-       temp-file archive-file))))
+      (org-autotask-test--should-not-archive temp-file archive-file))))
 
 (ert-deftest org-autotask-log-archive-old-old-and-recent ()
   "Test `org-autotask-log-archive-old' archives old, preserves recent."
@@ -1460,13 +1333,10 @@ Also assert ARCHIVE-FILE was created."
     ;; Create entries at 364 days (not archived with 365-day threshold)
     ;; and ones at 366 days (should be archived).  Using 364 instead of 365
     ;; provides margin for time elapsed between test setup and execution.
-    (let ((recent-clock
-           (org-autotask-test--make-old-clock-string 364))
+    (let ((recent-clock (org-autotask-test--make-old-clock-string 364))
           (old-clock (org-autotask-test--make-old-clock-string 366))
-          (recent-state
-           (org-autotask-test--make-old-state-change-string 364))
-          (old-state
-           (org-autotask-test--make-old-state-change-string 500)))
+          (recent-state (org-autotask-test--make-old-state-change-string 364))
+          (old-state (org-autotask-test--make-old-state-change-string 500)))
       (with-temp-file temp-file
         (insert "* Test Heading\n")
         (insert ":LOGBOOK:\n")
@@ -1477,8 +1347,7 @@ Also assert ARCHIVE-FILE was created."
         (insert ":END:\n"))
       ;; Only the old clock and old state change should be archived
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          2))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 2))
       ;; Source should still have recent clock and recent state change
       (with-current-buffer (find-file-noselect temp-file)
         (goto-char (point-min))
@@ -1501,19 +1370,15 @@ Also assert ARCHIVE-FILE was created."
         (insert old-clock "\n")
         (insert ":END:\n"))
       (should
-       (= (org-autotask-test--archive-old-logs temp-file archive-file)
-          1))
+       (= (org-autotask-test--archive-old-logs temp-file archive-file) 1))
       (should (file-exists-p archive-file))
       (with-current-buffer (find-file-noselect archive-file)
         (goto-char (point-min))
         ;; Heading should be just the leaf node
-        (should
-         (re-search-forward "^\\* Specific Task.*:archived_logs:"
-                            nil t))
+        (should (re-search-forward "^\\* Specific Task.*:archived_logs:" nil t))
         ;; ARCHIVE_OLPATH should contain parent path
         (should
-         (re-search-forward ":ARCHIVE_OLPATH: Project A/Task Group"
-                            nil t))
+         (re-search-forward ":ARCHIVE_OLPATH: Project A/Task Group" nil t))
         ;; ARCHIVE_FILE should be present
         (goto-char (point-min))
         (should (re-search-forward ":ARCHIVE_FILE:" nil t))))))
@@ -1545,8 +1410,7 @@ function should error before prompting for the days threshold."
   "Test that repeated archiving accumulates log entries under one heading."
   (org-autotask-test--with-temp-archive ()
     (let ((old-clock (org-autotask-test--make-old-clock-string 400))
-          (old-state
-           (org-autotask-test--make-old-state-change-string 500)))
+          (old-state (org-autotask-test--make-old-state-change-string 500)))
       (with-current-buffer (find-file-noselect temp-file)
         (let ((org-archive-location (concat archive-file "::")))
           ;; First archive: create heading with one clock
@@ -1570,8 +1434,7 @@ function should error before prompting for the days threshold."
       (revert-buffer t t)
       (goto-char (point-min))
       ;; Should have exactly one archived_logs heading
-      (should
-       (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
+      (should (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
       (should-not
        (re-search-forward "^\\* Test Heading.*:archived_logs:" nil t))
       ;; Should have exactly one LOGBOOK drawer with clock and state change
@@ -1583,8 +1446,7 @@ function should error before prompting for the days threshold."
       (goto-char (point-min))
       (should (re-search-forward "^- State" nil t)))))
 
-(ert-deftest org-autotask-log-archive-old-accumulates-respects-olpath
-    ()
+(ert-deftest org-autotask-log-archive-old-accumulates-respects-olpath ()
   "Test that accumulation respects different outline paths."
   (org-autotask-test--with-temp-archive ()
     (let ((old-clock1 (org-autotask-test--make-old-clock-string 400))
@@ -1620,8 +1482,7 @@ function should error before prompting for the days threshold."
       (goto-char (point-min))
       (should (re-search-forward ":ARCHIVE_OLPATH: Project A" nil t))
       (goto-char (point-min))
-      (should
-       (re-search-forward ":ARCHIVE_OLPATH: Project B" nil t)))))
+      (should (re-search-forward ":ARCHIVE_OLPATH: Project B" nil t)))))
 
 (provide 'org-autotask-test)
 ;; Local variables:

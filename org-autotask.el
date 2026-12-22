@@ -480,8 +480,7 @@ property."
       (:action (function :tag "Action function"))
       (:multi
        (choice
-        (const :tag "Single value" nil)
-        (const :tag "Multiple values" t))))))
+        (const :tag "Single value" nil) (const :tag "Multiple values" t))))))
   :group 'org-autotask
   :package-version '(org-autotask . "0.1"))
 
@@ -538,8 +537,7 @@ allows manual URL opening for quick reference without starting time tracking."
     (user-error "Not in an Org buffer"))
   (save-excursion
     (org-back-to-heading t)
-    (if-let* ((urls
-               (org-entry-get-multivalued-property (point) "URL")))
+    (if-let* ((urls (org-entry-get-multivalued-property (point) "URL")))
         (dolist (url urls)
           (browse-url url))
       (message "No URL property found for this entry"))))
@@ -549,32 +547,25 @@ allows manual URL opening for quick reference without starting time tracking."
 (defun org-autotask--org-headline-has-url (headline url)
   "Return the HEADLINE if it has the URL property with the given value."
   (let ((url-property-value (org-element-property :URL headline)))
-    (and url-property-value
-         (string= url url-property-value)
-         headline)))
+    (and url-property-value (string= url url-property-value) headline)))
 
 (defun org-autotask--find-org-node-with-url-property-in-buffer (url)
   "Find an Org node with a given URL property value in the current buffer."
   (org-element-map
    (org-element-parse-buffer) 'headline
-   (lambda (headline)
-     (org-autotask--org-headline-has-url headline url))
-   nil t))
+   (lambda (headline) (org-autotask--org-headline-has-url headline url)) nil t))
 
 (defun org-autotask--find-org-node-with-url-property (url)
   "Find the Org node with a given URL property value in Org agenda files."
   (let ((files (org-agenda-files))
         (found nil))
     (while (and files (not found))
-      (let*
-          ((file (pop files))
-           (buffer
-            (or (find-buffer-visiting file)
-                (find-file-noselect file t)))
-           (node
-            (with-current-buffer buffer
-              (org-autotask--find-org-node-with-url-property-in-buffer
-               url))))
+      (let* ((file (pop files))
+             (buffer
+              (or (find-buffer-visiting file) (find-file-noselect file t)))
+             (node
+              (with-current-buffer buffer
+                (org-autotask--find-org-node-with-url-property-in-buffer url))))
         (when node
           (setq found (list :buffer buffer :headline node)))))
     found))
@@ -583,8 +574,7 @@ allows manual URL opening for quick reference without starting time tracking."
 (defmacro org-autotask-with-org-node-with-url (url &rest body)
   "Go to the `org' node with the URL property value, execute the forms of BODY."
   (declare (indent 1) (debug t))
-  `(let ((org-info
-          (org-autotask--find-org-node-with-url-property ,url)))
+  `(let ((org-info (org-autotask--find-org-node-with-url-property ,url)))
      (when (not org-info)
        (user-error "URL %s not found in `org-agenda-files'" ,url))
      (let* ((org-buffer (plist-get org-info :buffer))
@@ -601,9 +591,7 @@ allows manual URL opening for quick reference without starting time tracking."
   (org-autotask-with-org-node-with-url url
     (goto-char headline-pos)
     (org-clock-in)
-    (message
-     "Clocking-in the `org' node with %s, use C-c & to go back"
-     url)))
+    (message "Clocking-in the `org' node with %s, use C-c & to go back" url)))
 
 ;;;###autoload
 (defmacro org-autotask-with-different-org-clock (&rest body)
@@ -629,19 +617,15 @@ The marker must be at the new clock position."
              (seq-some
               (lambda (keyword-and-char)
                 (when (stringp keyword-and-char)
-                  (string=
-                   (car (split-string keyword-and-char "("))
-                   keyword)))
+                  (string= (car (split-string keyword-and-char "(")) keyword)))
               todo-sequence))
            org-todo-keywords)
-    (user-error "'%s' must be present in `org-todo-keywords'"
-                keyword)))
+    (user-error "'%s' must be present in `org-todo-keywords'" keyword)))
 
 (defun org-autotask--make-org-alist-cons-cell (gtd-list)
   "Convert a GTD-LIST to a cons cell for `org-tag-alist'."
   (cons
-   (org-autotask-list-tag gtd-list)
-   (org-autotask-list-select-char gtd-list)))
+   (org-autotask-list-tag gtd-list) (org-autotask-list-select-char gtd-list)))
 
 (defun org-autotask--require-org-clock (&rest _args)
   "Block the command if no `org' task is clocked in."
@@ -660,8 +644,7 @@ This is used instead of the not-stuck keyword slot of
 `org-stuck-projects', because projects and next actions share
 `org-autotask-keyword-next-action': a keyword-based test always matches
 the project's own headline and so never reports any project as stuck."
-  (let ((context-tags
-         (mapcar #'org-autotask-list-tag org-autotask-contexts)))
+  (let ((context-tags (mapcar #'org-autotask-list-tag org-autotask-contexts)))
     (if (null context-tags)
         regexp-unmatchable
       (let ((other-tags (concat "\\(?:" org-tag-re ":\\)*")))
@@ -697,8 +680,7 @@ nested under a non-stuck project still be examined."
         (live nil))
     (save-excursion
       (while (and (not live) (re-search-forward re end t))
-        (unless (member
-                 somedaymaybe (org-get-tags (match-beginning 0)))
+        (unless (member somedaymaybe (org-get-tags (match-beginning 0)))
           (setq live t))))
     (and live
          (save-excursion
@@ -717,8 +699,7 @@ with, not replaced, so it still hides matching entries in this view as it
 does in every other agenda view."
   (let* ((user-skip org-agenda-skip-function-global)
          (re (org-autotask--stuck-projects-regexp))
-         (somedaymaybe
-          (org-autotask-list-tag org-autotask-somedaymaybes))
+         (somedaymaybe (org-autotask-list-tag org-autotask-somedaymaybes))
          (org-agenda-skip-function-global
           (lambda ()
             (or (org-autotask--stuck-projects-skip re somedaymaybe)
@@ -751,19 +732,16 @@ inconsistencies."
   ;; Validate config
   (org-autotask--check-keyword-in-org-todo-keywords
    org-autotask-keyword-next-action)
-  (org-autotask--check-keyword-in-org-todo-keywords
-   org-autotask-keyword-done)
+  (org-autotask--check-keyword-in-org-todo-keywords org-autotask-keyword-done)
   (org-autotask--check-keyword-in-org-todo-keywords
    org-autotask-keyword-cancelled)
   ;; Configure `org'
-  (let ((somedaymaybe-tag
-         (org-autotask-list-tag org-autotask-somedaymaybes)))
+  (let ((somedaymaybe-tag (org-autotask-list-tag org-autotask-somedaymaybes)))
     (cond
      ((eq org-use-tag-inheritance t)
       nil)
      ((stringp org-use-tag-inheritance)
-      (unless (string-match-p
-               org-use-tag-inheritance somedaymaybe-tag)
+      (unless (string-match-p org-use-tag-inheritance somedaymaybe-tag)
         (user-error "`%s' tag %s does not match `%s' regex %s"
                     "org-autotask-somedaymaybes"
                     "org-use-tag-inheritance"
@@ -778,9 +756,8 @@ inconsistencies."
                     org-use-tag-inheritance))
       (push somedaymaybe-tag org-use-tag-inheritance))
      (t
-      (user-error
-       "Don't know how handle `org-use-tag-inheritance' value %S"
-       org-use-tag-inheritance))))
+      (user-error "Don't know how handle `org-use-tag-inheritance' value %S"
+                  org-use-tag-inheritance))))
   (setq org-todo-repeat-to-state org-autotask-keyword-next-action)
   (setq org-enforce-todo-dependencies t)
   (setq org-tag-alist
@@ -788,30 +765,26 @@ inconsistencies."
          (list (cons :startgroup nil))
          (mapcar
           #'org-autotask--make-org-alist-cons-cell
-          (append
-           org-autotask-contexts (list org-autotask-waitingfor)))
+          (append org-autotask-contexts (list org-autotask-waitingfor)))
          (list (cons :endgroup nil))
+         (list (org-autotask--make-org-alist-cons-cell org-autotask-projects))
          (list
-          (org-autotask--make-org-alist-cons-cell
-           org-autotask-projects))
-         (list
-          (org-autotask--make-org-alist-cons-cell
-           org-autotask-somedaymaybes))
+          (org-autotask--make-org-alist-cons-cell org-autotask-somedaymaybes))
          org-tag-alist))
   (setq org-stuck-projects
         `(,(concat
-            "+" (org-autotask-list-tag org-autotask-projects)
-            (org-autotask-list-not-tag
-             org-autotask-somedaymaybes)
-            "/!" org-autotask-keyword-next-action)
+            "+"
+            (org-autotask-list-tag org-autotask-projects)
+            (org-autotask-list-not-tag org-autotask-somedaymaybes)
+            "/!"
+            org-autotask-keyword-next-action)
           nil nil ,regexp-unmatchable))
   (advice-add
    'org-agenda-list-stuck-projects
    :around #'org-autotask--stuck-projects-advice)
   (add-hook 'org-clock-in-hook #'org-autotask--clock-in-actions)
   ;; Configure `org-gcal'
-  (setq org-gcal-cancelled-todo-keyword
-        org-autotask-keyword-cancelled)
+  (setq org-gcal-cancelled-todo-keyword org-autotask-keyword-cancelled)
   ;; Set up clock gating for commands
   (dolist (cmd org-autotask-clock-gated-commands)
     (advice-add cmd :before #'org-autotask--require-org-clock)))
@@ -823,8 +796,7 @@ inconsistencies."
          (org-autotask-list-not-tag org-autotask-somedaymaybes)))
     (concat
      (mapconcat (lambda (gtd-list)
-                  (concat
-                   (org-autotask-list-tag gtd-list) not-somedaymaybe))
+                  (concat (org-autotask-list-tag gtd-list) not-somedaymaybe))
                 gtd-lists
                 "|")
      "/!" org-autotask-keyword-next-action)))
@@ -835,8 +807,7 @@ inconsistencies."
 GTD-LISTS can be a single GTD list or their sequence.  If HEADER is not
 provided, take it from the description of the only list."
   (let* ((single-gtd-list-p
-          (and (not (sequencep gtd-lists))
-               (org-autotask-list-p gtd-lists)))
+          (and (not (sequencep gtd-lists)) (org-autotask-list-p gtd-lists)))
          (gtd-lists-list
           (if single-gtd-list-p
               (list gtd-lists)
@@ -866,8 +837,7 @@ TODO(laurynas) explanation for LEVEL=2."
   (list
    (org-autotask-list-description org-autotask-somedaymaybes)
    'tags-todo
-   (concat
-    (org-autotask-list-tag org-autotask-somedaymaybes) "+LEVEL=2")
+   (concat (org-autotask-list-tag org-autotask-somedaymaybes) "+LEVEL=2")
    '((org-agenda-dim-blocked-tasks nil))))
 
 ;;;###autoload
@@ -972,12 +942,10 @@ The day-of-week pattern follows `org-ts-regexp0' for locale independence.")
 (defun org-autotask--parse-state-change-timestamp (timestamp-string)
   "Parse TIMESTAMP-STRING from state change entry and return Emacs time.
 TIMESTAMP-STRING should be like \"[2023-01-15 Sun 18:24]\"."
-  (when
-      (and
-       timestamp-string
-       (string-match
-        "\\[\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)"
-        timestamp-string))
+  (when (and timestamp-string
+             (string-match
+              "\\[\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)"
+              timestamp-string))
     (let ((year (string-to-number (match-string 1 timestamp-string)))
           (month (string-to-number (match-string 2 timestamp-string)))
           (day (string-to-number (match-string 3 timestamp-string)))
@@ -985,10 +953,8 @@ TIMESTAMP-STRING should be like \"[2023-01-15 Sun 18:24]\"."
           (minute 0))
       (when (string-match
              "\\([0-9]\\{2\\}\\):\\([0-9]\\{2\\}\\)" timestamp-string)
-        (setq hour
-              (string-to-number (match-string 1 timestamp-string)))
-        (setq minute
-              (string-to-number (match-string 2 timestamp-string))))
+        (setq hour (string-to-number (match-string 1 timestamp-string)))
+        (setq minute (string-to-number (match-string 2 timestamp-string))))
       (encode-time 0 minute hour day month year))))
 
 (defun org-autotask--add-log-entry-to-result
@@ -1012,8 +978,7 @@ HEADING and OLPATH identify the task, SOURCE-FILE is the file path."
         :entries (list entry-data))
        result))))
 
-(defun org-autotask--process-old-clock
-    (clock threshold-time result source-file)
+(defun org-autotask--process-old-clock (clock threshold-time result source-file)
   "Process CLOCK element if it's old enough to archive.
 THRESHOLD-TIME is the cutoff time.  Old clocks are added to RESULT hash table
 which stores entries in final result format, keyed by (heading . olpath).
@@ -1030,16 +995,9 @@ SOURCE-FILE is the file path to record in entries."
              (clock-end (org-element-property :end clock))
              (text
               (string-trim
-               (buffer-substring-no-properties
-                clock-begin clock-end))))
+               (buffer-substring-no-properties clock-begin clock-end))))
         (org-autotask--add-log-entry-to-result
-         clock-begin
-         clock-end
-         text
-         result
-         heading
-         olpath
-         source-file)))))
+         clock-begin clock-end text result heading olpath source-file)))))
 
 (defun org-autotask--collect-old-state-changes
     (threshold-time result source-file)
@@ -1051,8 +1009,7 @@ SOURCE-FILE is the file path to record in entries."
     (while (re-search-forward org-autotask--state-change-regexp nil t)
       (let* ((timestamp-str (match-string 3))
              (state-time
-              (org-autotask--parse-state-change-timestamp
-               timestamp-str))
+              (org-autotask--parse-state-change-timestamp timestamp-str))
              (line-begin (line-beginning-position))
              (line-end (1+ (line-end-position))))
         (when (and state-time (time-less-p state-time threshold-time))
@@ -1062,8 +1019,7 @@ SOURCE-FILE is the file path to record in entries."
                   (olpath (org-get-outline-path))
                   (text
                    (string-trim
-                    (buffer-substring-no-properties
-                     line-begin (1- line-end)))))
+                    (buffer-substring-no-properties line-begin (1- line-end)))))
               (org-autotask--add-log-entry-to-result
                line-begin
                line-end
@@ -1087,8 +1043,7 @@ The :entries value is a list of plists with :begin, :end, and :text."
        (org-autotask--process-old-clock
         clock threshold-time result source-file)))
     ;; Collect old state changes
-    (org-autotask--collect-old-state-changes
-     threshold-time result source-file)
+    (org-autotask--collect-old-state-changes threshold-time result source-file)
     (hash-table-values result)))
 
 (defun org-autotask--get-clock-drawer-name ()
@@ -1104,8 +1059,7 @@ ENTRIES is a list of plists with :begin and :text properties.
 Entries are sorted by their original buffer position to preserve file order."
   (let ((sorted
          (sort (copy-sequence entries)
-               (lambda (a b)
-                 (< (plist-get a :begin) (plist-get b :begin))))))
+               (lambda (a b) (< (plist-get a :begin) (plist-get b :begin))))))
     (if-let* ((drawer-name (org-autotask--get-clock-drawer-name)))
         (concat
          ":"
@@ -1113,9 +1067,7 @@ Entries are sorted by their original buffer position to preserve file order."
          ":\n"
          (mapconcat (lambda (e) (plist-get e :text)) sorted "\n")
          "\n:END:\n")
-      (concat
-       (mapconcat (lambda (e) (plist-get e :text)) sorted "\n")
-       "\n"))))
+      (concat (mapconcat (lambda (e) (plist-get e :text)) sorted "\n") "\n"))))
 
 (defun org-autotask--find-archive-heading (heading olpath)
   "Find existing archive heading matching HEADING and OLPATH.
@@ -1125,13 +1077,11 @@ Matches headings with `archived_logs' tag and same ARCHIVE_OLPATH property."
     (goto-char (point-min))
     (let ((found nil))
       (while (and (not found)
-                  (re-search-forward (format
-                                      "^\\* %s\\s-+:%s:"
-                                      (regexp-quote heading)
-                                      org-autotask-log-archive-tag)
+                  (re-search-forward (format "^\\* %s\\s-+:%s:"
+                                             (regexp-quote heading)
+                                             org-autotask-log-archive-tag)
                                      nil t))
-        (let ((entry-olpath
-               (or (org-entry-get (point) "ARCHIVE_OLPATH") "")))
+        (let ((entry-olpath (or (org-entry-get (point) "ARCHIVE_OLPATH") "")))
           (when (equal olpath entry-olpath)
             (setq found (line-beginning-position)))))
       found)))
@@ -1173,8 +1123,7 @@ to it.  Otherwise creates a new entry."
          (olpath (string-join (plist-get entry :olpath) "/"))
          (source-file (plist-get entry :file))
          (entries (plist-get entry :entries))
-         (formatted
-          (org-autotask--format-entries-for-archive entries))
+         (formatted (org-autotask--format-entries-for-archive entries))
          (archive-buffer (find-file-noselect archive-file)))
     (with-current-buffer archive-buffer
       (unless (derived-mode-p 'org-mode)
@@ -1184,15 +1133,13 @@ to it.  Otherwise creates a new entry."
           ;; Found existing entry - append entries
           (progn
             (goto-char existing-pos)
-            (org-autotask--insert-entries-at-end-of-subtree
-             formatted))
+            (org-autotask--insert-entries-at-end-of-subtree formatted))
         ;; No existing entry - create new one at end
         (goto-char (point-max))
         (unless (bolp)
           (insert "\n"))
         ;; Create new heading with archive tag
-        (insert
-         (format "* %s :%s:\n" heading org-autotask-log-archive-tag))
+        (insert (format "* %s :%s:\n" heading org-autotask-log-archive-tag))
         ;; Add ARCHIVE_* properties like Org does
         (insert ":PROPERTIES:\n")
         (when (not (string-empty-p olpath))
@@ -1211,13 +1158,10 @@ Deletes in reverse position order to preserve positions."
   (let ((all-positions nil))
     (dolist (entry entries)
       (dolist (log-entry (plist-get entry :entries))
-        (push (cons
-               (plist-get log-entry :begin)
-               (plist-get log-entry :end))
+        (push (cons (plist-get log-entry :begin) (plist-get log-entry :end))
               all-positions)))
     ;; Sort by begin position descending
-    (setq all-positions
-          (sort all-positions (lambda (a b) (> (car a) (car b)))))
+    (setq all-positions (sort all-positions (lambda (a b) (> (car a) (car b)))))
     ;; Delete each log entry
     (dolist (pos all-positions)
       (delete-region (car pos) (cdr pos)))))
@@ -1228,10 +1172,10 @@ Deletes in reverse position order to preserve positions."
     (when drawer-name
       (save-excursion
         (goto-char (point-min))
-        (while (re-search-forward
-                (format "^[ \t]*:%s:[ \t]*\n[ \t]*:END:[ \t]*\n?"
-                        (regexp-quote drawer-name))
-                nil t)
+        (while (re-search-forward (format
+                                   "^[ \t]*:%s:[ \t]*\n[ \t]*:END:[ \t]*\n?"
+                                   (regexp-quote drawer-name))
+                                  nil t)
           (replace-match ""))))))
 
 ;;;###autoload
@@ -1246,27 +1190,23 @@ Returns the number of log entries archived."
                    (user-error "Not in an Org buffer"))
                  (list
                   (if current-prefix-arg
-                      (read-number
-                       "Archive log entries older than (days): "
-                       org-autotask-log-archive-default-days)
+                      (read-number "Archive log entries older than (days): "
+                                   org-autotask-log-archive-default-days)
                     org-autotask-log-archive-default-days))))
   ;; Check for non-interactive calls
   (unless (derived-mode-p 'org-mode)
     (user-error "Not in an Org buffer"))
   (let* ((days (or days org-autotask-log-archive-default-days))
          (threshold-time
-          (time-subtract
-           (current-time) (seconds-to-time (* days 24 60 60))))
+          (time-subtract (current-time) (seconds-to-time (* days 24 60 60))))
          (archive-file
           (car (org-archive--compute-location org-archive-location)))
-         (entries
-          (org-autotask--collect-old-log-entries threshold-time))
+         (entries (org-autotask--collect-old-log-entries threshold-time))
          (total-count 0))
     (when entries
       ;; First, archive log entries
       (dolist (entry entries)
-        (setq total-count
-              (+ total-count (length (plist-get entry :entries))))
+        (setq total-count (+ total-count (length (plist-get entry :entries))))
         (org-autotask--archive-entries entry archive-file))
       ;; Then delete from source
       (org-autotask--delete-entries entries)

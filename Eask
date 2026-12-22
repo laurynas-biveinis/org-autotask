@@ -38,3 +38,8 @@
 (source "gnu")
 
 (depends-on "emacs" "27.1")
+
+;; Without elisp-lint loaded, its unrecognized indent specs would make
+;; batch Emacs discard all directory locals, including fill-column.
+(when noninteractive
+  (setq enable-local-variables :safe))
